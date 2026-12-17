@@ -2,6 +2,7 @@ import inatjs from "inaturalistjs";
 import syncFeatureFlags, { cancelFeatureFlagSync } from "sharedHelpers/syncFeatureFlags";
 import {
   FeatureFlag,
+  featureFlagApiKey,
   hardcodedFeatureFlagDefaults,
 } from "stores/createFeatureFlagSlice";
 import useStore from "stores/useStore";
@@ -14,8 +15,8 @@ const mockLogger = jest.requireMock( "sharedHelpers/logger" ).log.extend( );
 
 const mockGet = jest.mocked( inatjs.feature_flags.get );
 
-const PROJECTS_KEY = `client_${FeatureFlag.TraditionalProjectsEnabled}`;
-const EXPLORE_KEY = `client_${FeatureFlag.ExploreV2Enabled}`;
+const PROJECTS_KEY = featureFlagApiKey( FeatureFlag.TraditionalProjectsEnabled );
+const ONBOARDING_KEY = featureFlagApiKey( FeatureFlag.OnboardingV2Enabled );
 
 describe( "syncFeatureFlags", ( ) => {
   beforeEach( ( ) => {
@@ -50,7 +51,7 @@ describe( "syncFeatureFlags", ( ) => {
   } );
 
   it( "clears API values when the request fails", async ( ) => {
-    mockGet.mockResolvedValueOnce( { flags: { [EXPLORE_KEY]: false } } );
+    mockGet.mockResolvedValueOnce( { flags: { [ONBOARDING_KEY]: false } } );
     await syncFeatureFlags( "user-jwt" );
 
     mockGet.mockRejectedValueOnce( new Error( "Network request failed" ) );
@@ -81,7 +82,7 @@ describe( "syncFeatureFlags", ( ) => {
   } );
 
   it( "logs a debug override ahead of the API value", async ( ) => {
-    mockGet.mockResolvedValue( { flags: { [PROJECTS_KEY]: true, [EXPLORE_KEY]: true } } );
+    mockGet.mockResolvedValue( { flags: { [PROJECTS_KEY]: true, [ONBOARDING_KEY]: true } } );
     useStore.getState( )
       .setFeatureFlagDebugOverride( FeatureFlag.TraditionalProjectsEnabled, false );
 
@@ -92,7 +93,7 @@ describe( "syncFeatureFlags", ( ) => {
       expect.objectContaining( {
         [FeatureFlag.TraditionalProjectsEnabled]: false,
         fromOverrides: FeatureFlag.TraditionalProjectsEnabled,
-        fromApi: FeatureFlag.ExploreV2Enabled,
+        fromApi: FeatureFlag.OnboardingV2Enabled,
       } ),
     );
   } );
@@ -123,7 +124,7 @@ describe( "syncFeatureFlags", ( ) => {
     const sync = syncFeatureFlags( "user-jwt" );
 
     cancelFeatureFlagSync( );
-    resolveFetch( { flags: { [EXPLORE_KEY]: false } } );
+    resolveFetch( { flags: { [ONBOARDING_KEY]: false } } );
     await sync;
 
     expect( mockLogger.infoWithExtra ).not.toHaveBeenCalled( );
@@ -134,35 +135,35 @@ describe( "syncFeatureFlags", ( ) => {
     let resolveFirst;
     mockGet
       .mockImplementationOnce( ( ) => new Promise( resolve => { resolveFirst = resolve; } ) )
-      .mockResolvedValueOnce( { flags: { [EXPLORE_KEY]: true } } );
+      .mockResolvedValueOnce( { flags: { [ONBOARDING_KEY]: true } } );
 
     const first = syncFeatureFlags( "user-jwt" );
     await syncFeatureFlags( "user-jwt" );
-    resolveFirst( { flags: { [EXPLORE_KEY]: false } } );
+    resolveFirst( { flags: { [ONBOARDING_KEY]: false } } );
     await first;
 
     expect( useStore.getState( ).featureFlagApiValues )
-      .toEqual( { [FeatureFlag.ExploreV2Enabled]: true } );
+      .toEqual( { [FeatureFlag.OnboardingV2Enabled]: true } );
   } );
 
   it( "ignores a response that arrives after the sync was cancelled", async ( ) => {
-    mockGet.mockResolvedValueOnce( { flags: { [EXPLORE_KEY]: true } } );
+    mockGet.mockResolvedValueOnce( { flags: { [ONBOARDING_KEY]: true } } );
     await syncFeatureFlags( "user-jwt" );
     let resolveFetch;
     mockGet.mockImplementationOnce( ( ) => new Promise( resolve => { resolveFetch = resolve; } ) );
     const sync = syncFeatureFlags( "user-jwt" );
 
     cancelFeatureFlagSync( );
-    resolveFetch( { flags: { [EXPLORE_KEY]: false } } );
+    resolveFetch( { flags: { [ONBOARDING_KEY]: false } } );
     await sync;
 
     const { featureFlagApiValues, featureFlagApiStatus } = useStore.getState( );
-    expect( featureFlagApiValues ).toEqual( { [FeatureFlag.ExploreV2Enabled]: true } );
+    expect( featureFlagApiValues ).toEqual( { [FeatureFlag.OnboardingV2Enabled]: true } );
     expect( featureFlagApiStatus ).toEqual( { state: "loading" } );
   } );
 
   it( "ignores a failure that arrives after the sync was cancelled", async ( ) => {
-    mockGet.mockResolvedValueOnce( { flags: { [EXPLORE_KEY]: true } } );
+    mockGet.mockResolvedValueOnce( { flags: { [ONBOARDING_KEY]: true } } );
     await syncFeatureFlags( "user-jwt" );
     let rejectFetch;
     mockGet.mockImplementationOnce(
@@ -175,7 +176,7 @@ describe( "syncFeatureFlags", ( ) => {
     await sync;
 
     const { featureFlagApiValues, featureFlagApiStatus } = useStore.getState( );
-    expect( featureFlagApiValues ).toEqual( { [FeatureFlag.ExploreV2Enabled]: true } );
+    expect( featureFlagApiValues ).toEqual( { [FeatureFlag.OnboardingV2Enabled]: true } );
     expect( featureFlagApiStatus ).toEqual( { state: "loading" } );
   } );
 } );

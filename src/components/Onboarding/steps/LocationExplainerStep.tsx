@@ -1,7 +1,8 @@
+import OnboardingChecklistItem from "components/Onboarding/OnboardingChecklistItem";
+import OnboardingFlexGap from "components/Onboarding/OnboardingFlexGap";
 import OnboardingStepLayout from "components/Onboarding/OnboardingStepLayout";
 import useOnboardingFlow from "components/Onboarding/useOnboardingFlow";
 import Button from "components/SharedComponents/Buttons/Button";
-import INatIcon from "components/SharedComponents/INatIcon";
 import Body2 from "components/SharedComponents/Typography/Body2";
 import Heading1 from "components/SharedComponents/Typography/Heading1";
 import { Image, View } from "components/styledComponents";
@@ -12,7 +13,6 @@ import Animated, { Easing, FadeIn } from "react-native-reanimated";
 import { log } from "sharedHelpers/logger";
 import { LOCATION_PERMISSIONS } from "sharedHelpers/permissions";
 import useTranslation from "sharedHooks/useTranslation";
-import colors from "styles/tailwindColors";
 
 const logger = log.extend( "LocationExplainerStep" );
 
@@ -47,7 +47,7 @@ const PINS = [
 
 const LocationMap = ( ) => (
   <View
-    className="-mx-[22px] mt-[49px] mb-[41px] overflow-hidden"
+    className="-mx-[22px] overflow-hidden"
     style={{ height: MAP_HEIGHT }}
   >
     <Image
@@ -91,15 +91,6 @@ const Bullet = ( { text }: { text: string } ) => (
   </View>
 );
 
-const Reason = ( { text }: { text: string } ) => (
-  <View className="flex-row items-start">
-    <View accessibilityElementsHidden importantForAccessibility="no">
-      <INatIcon name="checkmark-circle" size={19} color={colors.inatGreen} />
-    </View>
-    <Body2 className="ml-3 flex-1">{text}</Body2>
-  </View>
-);
-
 const LocationExplainerStep = ( ) => {
   const { t } = useTranslation( );
   const { stepId, proceedToNext } = useOnboardingFlow( );
@@ -117,6 +108,7 @@ const LocationExplainerStep = ( ) => {
 
   return (
     <OnboardingStepLayout
+      fitsToScreen
       footer={(
         <Button
           level="focus"
@@ -128,16 +120,25 @@ const LocationExplainerStep = ( ) => {
         />
       )}
     >
-      <Heading1 className="mt-[43px] mb-3">
+      <OnboardingFlexGap min={12} max={43} />
+      <Heading1 className="mb-3">
         {t( "iNaturalist-helps-you-discover-your-local-nature" )}
       </Heading1>
       <Body2 className="mb-3">{t( "Location-permissions--onboarding" )}</Body2>
       <View className="gap-3 px-[10px]">
-        <Reason text={t( "Help-you-find-species-nearby" )} />
-        <Reason text={t( "Quality-data-and-good-identifications" )} />
-        <Reason text={t( "Helps-with-science-and-community" )} />
+        <OnboardingChecklistItem>
+          {t( "Help-you-find-species-nearby" )}
+        </OnboardingChecklistItem>
+        <OnboardingChecklistItem>
+          {t( "Quality-data-and-good-identifications" )}
+        </OnboardingChecklistItem>
+        <OnboardingChecklistItem>
+          {t( "Helps-with-science-and-community" )}
+        </OnboardingChecklistItem>
       </View>
+      <OnboardingFlexGap min={12} max={49} />
       <LocationMap />
+      <OnboardingFlexGap min={12} max={41} />
       <Body2>{t( "Just-so-you-know" )}</Body2>
       <Bullet text={t( "We-only-use-this-for-observations-you-upload-to-iNaturalist" )} />
       <Bullet text={t( "We-dont-sell-your-data" )} />
